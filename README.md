@@ -30,7 +30,7 @@ https://climora-1j8t.onrender.com/
 - Render
 
 ## 📁 Project Structure
-
+```text
 climora/
 ├── app.py
 ├── requirements.txt
@@ -40,6 +40,7 @@ climora/
 │   └── weather.svg
 └── templates/
     └── index.html
+```
 
 ## 🚀 Deployment
 
