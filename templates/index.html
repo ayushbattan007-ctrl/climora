@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climora</title>
+    <link rel="icon" type="image/svg+xml"
+          href="{{ url_for('static', filename='weather.svg') }}">
+
+    <link rel="stylesheet" 
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ condition | lower | replace(' ', '-') if condition is defined else 'default' }}">
+
+   <div id="loader" class="loader">
+    <div class="loading-sun">☀️</div>
+    <h2>Climora</h2>
+    <p>Checking the skies...</p>
+   </div>
+   <div class="brand-logo">
+    <img src="{{ url_for('static', filename='climora.png') }}" alt="Climora">
+    <span>Climora</span>
+   </div>
+    
+    <main class="dashboard">
+
+    <h1 class="main-tagline">Beyond the forecast.</h1>
+    <p class="tagline">Your sky, your forecast.</p>
+
+    <form method="POST" onsubmit="showLoader()">
+       <input type="text" name="city"
+              placeholder="Search any city..."
+              autocomplete="off"
+              required>
+        <button type="submit">Search</button>
+    </form>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    {% if temperature is defined %}
+    <div class="weather-card">
+
+        <h2>{{ city_name }}</h2>
+        <p class="condition">{{ condition }}</p>
+
+        <div class="main-weather">
+            <h1>{{ temperature }}°</h1>
+
+            <div class="weather-icon">
+                {% if condition == "Sunny" %} ☀️
+                {% elif condition == "Cloudy" %} ☁️
+                {% elif condition == "Foggy" %} 🌫️
+                {% elif condition == "Rainy" %} 🌧️
+                {% elif condition == "Snowy" %} ❄️
+                {% elif condition == "Thunderstorm" %} ⛈️
+                {% else %} 🌍
+                {% endif %}
+            </div>
+        </div>
+        <div class="weather-details">
+
+    <div class="detail-card">
+        <p>Humidity</p>
+        <strong>{{ humidity }}%</strong>
+    </div>
+
+    <div class="detail-card">
+        <p>Feels Like</p>
+        <strong>{{ feels_like }}°C</strong>
+    </div>
+
+    <div class="detail-card">
+        <p>Wind Speed</p>
+        <strong>{{ wind_speed }} km/h</strong>
+    </div>
+
+</div>
+        <!-- AQI and Outdoor Activity -->
+        <div class="insights-grid">
+
+            <div class="insight-card">
+                <p>🌬️ Air Quality Index</p>
+
+                <h2>
+                    {% if aqi is not none %}
+                        {{ aqi }}
+                    {% else %}
+                        --
+                    {% endif %}
+                </h2>
+
+                <span>{{ aqi_status }}</span>
+                <small>US AQI scale</small>
+            </div>
+
+            <div class="insight-card">
+                <p>Outdoor Activity</p>
+                <h2>{{ activity_icon }}</h2>
+                <span>{{ activity }}</span>
+            </div>
+
+        </div>
+        {% if forecast %}
+        <div class="forecast-section">
+
+            <h2>5-Day Forecast</h2>
+
+           <div class="forecast-grid">
+               {% for day in forecast %}
+
+               <div class="forecast-card">
+
+                  <p>{{ day.date }}</p>
+                  <div class="forecast-icon">
+                    
+
+
+    {% if day.code == 0 %}
+        ☀️
+    {% elif day.code in [1, 2, 3] %}
+        ☁️
+    {% elif day.code in [45, 48] %}
+        🌫️
+    {% elif day.code in [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82] %}
+        🌧️
+    {% elif day.code in [71, 73, 75, 77, 85, 86] %}
+        ❄️
+    {% elif day.code in [95, 96, 99] %}
+        ⛈️
+    {% else %}
+        🌍
+    {% endif %}
+
+</div>
+
+
+<p class="forecast-condition">
+    {{ day.condition }}
+</p>
+                  <div class="forecast-temps">
+                     <span class="max-temp">{{ day.max_temp }}°</span>
+                     <span class="min-temp">{{ day.min_temp }}°</span>
+                 </div>
+
+               </div>
+
+                           {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    </div>
+
+    {% endif %}
+    <p class="api-credit">
+    Weather data by Open-Meteo
+   </p>
+
+
+</main>
+{% if condition == "Rainy" %}
+    <div class="rain"></div>
+{% elif condition == "Foggy" %}
+    <div class="fog"></div>
+{% elif condition == "Sunny" %}
+    <div class="sunlight"></div>
+{% elif condition == "Cloudy" %}
+    <div class="clouds"></div>
+{% elif condition == "Snowy" %}
+    <div class="snow"></div>
+{% elif condition == "Thunderstorm" %}
+    <div class="lightning"></div>
+{% endif %}
+<script>
+function showLoader() {
+    document.getElementById("loader").style.display = "flex";
+}
+
+const rain = document.querySelector(".rain");
+
+if (rain) {
+    for (let i = 0; i < 110; i++) {
+        let drop = document.createElement("div");
+
+        let depth = Math.random();
+
+        let height;
+        let speed;
+        let opacity;
+
+        if (depth < 0.5) {
+            height = Math.random() * 8 + 5;
+            speed = Math.random() * 0.8 + 1.2;
+            opacity = Math.random() * 0.15 + 0.05;
+
+        } else if (depth < 0.85) {
+            height = Math.random() * 12 + 10;
+            speed = Math.random() * 0.5 + 0.7;
+            opacity = Math.random() * 0.25 + 0.15;
+
+        } else {
+            height = Math.random() * 15 + 20;
+            speed = Math.random() * 0.3 + 0.4;
+            opacity = Math.random() * 0.25 + 0.35;
+        }
+
+        drop.className = "raindrop";
+
+        drop.style.left = Math.random() * 100 + "%";
+        drop.style.height = height + "px";
+        drop.style.opacity = opacity;
+        drop.style.animationDuration = speed + "s";
+        drop.style.animationDelay = Math.random() * -3 + "s";
+
+        rain.appendChild(drop);
+    }
+}
+</script>
+
+</body>
+</html>
